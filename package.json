@@ -1,0 +1,52 @@
+{
+  "name": "hello-mychain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "bun generate.ts",
+    "start": "bun main.ts",
+    "test": "bun test ./hello.test.ts",
+    "check": "bun run build && bun run test",
+    "dev": "bun main.ts",
+    "build": "bun run generate && tsc --strict --skipLibCheck --noEmit --target esnext --module esnext --moduleResolution bundler main.ts hello.test.ts generate.ts assets.d.ts"
+  },
+  "dependencies": {
+    "@mychain/sdk": "^0.5.3",
+    "@mychain/browser": "^0.5.3",
+    "@mychain/wallet": "^0.5.3",
+    "@mychain/bundle": "^0.5.3",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.13",
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@mychain/stream": "file:../.packages-aMePo1/mychain-stream-0.5.3.tgz",
+    "@mychain/projections": "file:../.packages-aMePo1/mychain-projections-0.5.3.tgz",
+    "@mychain/http": "file:../.packages-aMePo1/mychain-http-0.5.3.tgz",
+    "@mychain/contracts": "file:../.packages-aMePo1/mychain-contracts-0.5.3.tgz",
+    "@mychain/store": "file:../.packages-aMePo1/mychain-store-0.5.3.tgz",
+    "@mychain/compile": "file:../.packages-aMePo1/mychain-compile-0.5.3.tgz",
+    "@mychain/signer": "file:../.packages-aMePo1/mychain-signer-0.5.3.tgz",
+    "@mychain/evm": "file:../.packages-aMePo1/mychain-evm-0.5.3.tgz",
+    "@mychain/protocol": "file:../.packages-aMePo1/mychain-protocol-0.5.3.tgz",
+    "@mychain/daisy": "file:../.packages-aMePo1/mychain-daisy-0.5.3.tgz",
+    "@mychain/keygroup": "file:../.packages-aMePo1/mychain-keygroup-0.5.3.tgz",
+    "@mychain/profile": "file:../.packages-aMePo1/mychain-profile-0.5.3.tgz",
+    "@mychain/contacts": "file:../.packages-aMePo1/mychain-contacts-0.5.3.tgz",
+    "@mychain/governance": "file:../.packages-aMePo1/mychain-governance-0.5.3.tgz",
+    "@mychain/bundle": "file:../.packages-aMePo1/mychain-bundle-0.5.3.tgz",
+    "@mychain/auth": "file:../.packages-aMePo1/mychain-auth-0.5.3.tgz",
+    "@mychain/chain": "file:../.packages-aMePo1/mychain-chain-0.5.3.tgz",
+    "@mychain/sync": "file:../.packages-aMePo1/mychain-sync-0.5.3.tgz",
+    "@mychain/wallet": "file:../.packages-aMePo1/mychain-wallet-0.5.3.tgz",
+    "@mychain/sdk": "file:../.packages-aMePo1/mychain-sdk-0.5.3.tgz",
+    "@mychain/bun": "file:../.packages-aMePo1/mychain-bun-0.5.3.tgz",
+    "@mychain/cloud": "file:../.packages-aMePo1/mychain-cloud-0.5.3.tgz",
+    "@mychain/browser": "file:../.packages-aMePo1/mychain-browser-0.5.3.tgz",
+    "@mychain/d8a": "file:../.packages-aMePo1/mychain-d8a-0.5.3.tgz"
+  },
+  "version": "0.1.0",
+  "repository": "https://github.com/mychain-dev/hello-world"
+}
