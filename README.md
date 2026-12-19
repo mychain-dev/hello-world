@@ -20,7 +20,21 @@ bun run start Ada
 # Hello, Ada!
 ```
 
-Each local run starts a fresh in-memory EVM, automatically approves a one-hour session and closes the node afterwards. Edit Greeting.sol, then use `bun run generate` to regenerate the typed ABI and rerun the tests. Compilation checks that the ABI still matches.
+The browser entry imports `@mychain/sdk/auth/browser` for typed grants from a
+wallet URL. It shares grant validation with `@mychain/sdk/auth` and leaves
+local wallet and CLI support out of the browser bundle.
+
+Run `bun run dev` for the browser form. Use a trusted wallet URL and approve
+the requested methods. The build emits `dist/index.html`, `browser.js`,
+`nano.json` and `module.js`. In Nano, wire `greeting.requested` to a host
+handler that calls `sayHello` with an approved client and sends the returned
+message to `greeting.display`. The host owns keys and grants.
+
+For an existing dapp, copy just `greeting.ts` and `abi.ts` with
+`@mychain/client`. Call `Greeting.forChain(serviceChain).install('hello')`
+or `.open('hello')`. The wallet and service adapters live in `hello.ts`.
+
+Each local CLI run starts a fresh in-memory EVM, automatically approves a one-hour session and closes the node afterwards. Edit Greeting.sol, then use `bun run generate` to regenerate the ABI, bytecode and runtime. Run the tests and commit the generated artifact.
 
 ## Give a new identity a personal chain
 
@@ -91,16 +105,16 @@ console.log(await sayHello(hello, 'Ada'))
 
 The service test gives its disposable operator one permit, provisions a dedicated chain with `host.createChain({ id, name: 'greetings', permit: true })` and injects the in-memory host’s fetch function at this same boundary. It releases the chain after the example and checks the refund. It reopens the named contract and deploys a second instance that calls `readFrom(hello.address)` on-chain. A plain node RPC URL alone does not provide the service registry.
 
-For Nano composition, expose `sayHello` as an action and publish its returned string to a display action. Keep signing in the action handler. The [Contact Network example](https://github.com/aaronp/mychain.dev/blob/master/examples/contact-network/pods.ts) wires a selection event to a focus action with `andThen`.
+For Nano composition, expose `sayHello` as an action and publish its returned string to a display action. Keep signing in the action handler. The [Contact Network example](https://github.com/aaronp/mychain.dev/blob/master/examples/contacts/pods.ts) wires a selection event to a focus action with `andThen`.
 
 ## Add the guide to a Nano app
 
 `tutorial.ts` exports the same Greeting guide used by MyChain. It depends only
-on `@mychain/sdk/dapp`. Its step descriptions, input and snippets provide the
+on `@mychain/dapp`. Its step descriptions, input and snippets provide the
 UI content. The host supplies a command handler and the committed state.
 
 ```ts
-import { tutorialRunner } from '@mychain/sdk/dapp'
+import { tutorialRunner } from '@mychain/dapp'
 import { greetingPanel, greetingTutorial } from './tutorial'
 
 const panel = greetingPanel()

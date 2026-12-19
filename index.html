@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hello World · MyChain</title>
+<style>
+  body { margin: auto; max-width: 32rem; padding: 8vh 1.5rem; font: 1rem/1.55 system-ui; color:#1b2237 }
+  label,output { display:block; margin:1rem 0; font-weight:600 }
+  input,button { font:inherit; padding:.65rem 1rem; border-radius:.6rem; border:1px solid #bbb; width:100%; box-sizing:border-box }
+  button { background:#3042d4; color:white; border:none; cursor:pointer }
+  output { overflow-wrap:anywhere }
+</style>
+<main>
+  <h1>Hello World</h1>
+  <p>Your wallet will open in a new window to approve access. The contract saves your greeting on the selected chain.</p>
+  <label>Wallet URL <input type="url" placeholder="https://…" required></label>
+</main>
+<script type="module" src="./browser.js"></script>
+</html>

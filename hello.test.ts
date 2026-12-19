@@ -10,7 +10,7 @@ import { memorySlots } from '@mychain/browser'
 import { MyChain, DeploymentDSL } from '@mychain/browser/start'
 import { abi } from './abi'
 import { hosting } from '@mychain/bundle'
-import { install, installOnService, requestGreeting, sayHello } from './hello'
+import { Greeting, install, installOnService, requestGreeting, sayHello } from './hello'
 
 test('a wallet can decline or grant a session on the in-memory chain', async () => {
   const local = await mychain().local()
@@ -33,6 +33,7 @@ test('a service reuses a named installation and another contract reads it', asyn
     const chain = await service.connectChain({ base: host.base, account, fetch: host.fetch }, id)
     const first = await installOnService(chain)
     expect(await sayHello(first, 'Grace')).toBe('Hello, Grace!')
+    expect((await Greeting.forChain(chain).open('hello')).address).toBe(first.address)
     expect((await installOnService(chain)).address).toBe(first.address)
     const second = await installOnService(chain, 'reader')
     expect(await second.readFrom(first.address)).toMatchObject({ status: 'ok', value: 'Hello, Grace!' })
@@ -85,7 +86,7 @@ test('the wallet selects a hosted personal chain and a retry reuses its grant an
 }, 15_000)
 
 import { greetingPanel, greetingTutorial } from './tutorial'
-import { tutorialCommand } from '@mychain/sdk/dapp'
+import { tutorialCommand } from '@mychain/dapp'
 
 test('the tutorial follows a Nano checkpoint and prepares the next command', async () => {
   const panel = await greetingPanel().deploy()
@@ -98,4 +99,25 @@ test('the tutorial follows a Nano checkpoint and prepares the next command', asy
     await panel.follow(null)
     expect(await panel.status()).toBeNull()
   } finally { await panel.app.close() }
+})
+
+import { greeting } from './provider'
+
+test('Nano sends a public request and displays the host-approved result', async () => {
+  const local = await mychain().local()
+  if (local.status !== 'running') throw Error(local.reason)
+  const panel = await greeting.deploy()
+  try {
+    const requests = panel.requested()[Symbol.asyncIterator]()
+    const next = requests.next()
+    await panel.greet('Ada')
+    const event = await next
+    if (event.done) throw Error('Missing greeting request')
+    await panel.display(await sayHello(await install(local.node), event.value))
+    expect(await panel.message()).toBe('Hello, Ada!')
+    await requests.return?.()
+  } finally {
+    await panel.app.close()
+    await local.node.close()
+  }
 })

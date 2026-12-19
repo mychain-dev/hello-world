@@ -1,8 +1,8 @@
-import { chainSubscriber, type Observation, type TutorialDefinition, type TutorialStep } from '@mychain/sdk/dapp'
+import { chainSubscriber, type Observation, type TutorialDefinition, type TutorialStep } from '@mychain/dapp'
 import source from './Greeting.sol' with { type: 'text' }
 import { abi } from './abi'
 
-export const greetingPanel = () => chainSubscriber('hello.Greeting')
+export const greetingPanel = () => chainSubscriber('hello.Selection')
 export type GreetingState = {
   id: string
   deployments: { name: string; address: string; abi?: string }[]
