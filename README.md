@@ -105,7 +105,7 @@ console.log(await sayHello(hello, 'Ada'))
 
 The service test gives its disposable operator one permit, provisions a dedicated chain with `host.createChain({ id, name: 'greetings', permit: true })` and injects the in-memory host’s fetch function at this same boundary. It releases the chain after the example and checks the refund. It reopens the named contract and deploys a second instance that calls `readFrom(hello.address)` on-chain. A plain node RPC URL alone does not provide the service registry.
 
-For Nano composition, expose `sayHello` as an action and publish its returned string to a display action. Keep signing in the action handler. The [Contact Network example](https://github.com/aaronp/mychain.dev/blob/master/examples/contacts/pods.ts) wires a selection event to a focus action with `andThen`.
+For Nano composition, expose `sayHello` as an action and publish its returned string to a display action. Keep signing in the action handler. The [Contact Network example](https://github.com/mychain-dev/contacts/blob/358b5dffed1c7f22ba53069c1687621930a4c9a9/pods.ts) wires a selection event to a focus action with `andThen`.
 
 ## Add the guide to a Nano app
 
