@@ -7,7 +7,7 @@ import '@mychain/sdk/local'
 import { autoApprove } from '@mychain/sdk/auth'
 import { service } from '@mychain/sdk/service'
 import { memorySlots } from '@mychain/browser'
-import { MyChain, DeploymentDSL } from '@mychain/browser/start'
+import { DeploymentDSL } from '@mychain/browser/start'
 import { abi } from './abi'
 import { hosting } from '@mychain/bundle'
 import { Greeting, install, installOnService, requestGreeting, sayHello } from './hello'
@@ -43,12 +43,13 @@ test('a service reuses a named installation and another contract reads it', asyn
 })
 
 test('the starter compiles the same contract and returns typed Daisy methods', async () => {
-  const chain = await MyChain.create(MyChain.newKey())
+  const host = await service.create({ slots: await memorySlots(), operator: newKey(), bundles: [hosting] })
   try {
+    const chain = await host.chain('root')
     const source = await Bun.file(import.meta.dir + '/Greeting.sol').text()
     const greeting = await DeploymentDSL.forChain(chain).deploy(source, { abi })
     expect(await sayHello(greeting, 'Lin')).toBe('Hello, Lin!')
-  } finally { await chain.close() }
+  } finally { await host.close() }
 })
 
 test('the wallet selects a hosted personal chain and a retry reuses its grant and Greeting', async () => {
