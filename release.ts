@@ -14,16 +14,23 @@ function run(cwd: string, ...args: string[]) {
 
 if (cmd === 'ready') {
   for (const path of ['package.json', 'bun.lock'])
-    assert(!/(?:workspace|file|link|portal):/.test(read(path)), path + ' contains local dependencies')
+    assert(!/(?:file|link|portal):/.test(read(path)) && (pkg.workspaces || !read(path).includes('workspace:')),
+      path + ' contains local dependencies')
   assert(!pkg.overrides, 'Remove local package overrides')
   assert(/^\d+\.\d+\.\d+$/.test(pkg.version), 'Expected a stable package version')
-} else if (cmd === 'clean' || cmd === 'tagged') {
+} else if (cmd === 'clean' || cmd === 'tagged' || cmd === 'publish') {
   assert.equal(run('.', 'git', 'rev-parse', '--show-prefix'), '', 'Run from the repository root')
   assert.equal(run('.', 'git', 'status', '--porcelain'), '', 'Commit all changes first')
   run('.', 'git', 'ls-files', '--error-unmatch', 'package.json', 'bun.lock')
-  if (cmd === 'tagged') {
-    assert(pkg.nanoModule || !pkg.private, 'Platform still owns this npm package')
-    assert.equal(run('.', 'git', 'rev-parse', 'refs/tags/v' + pkg.version + '^{commit}'), run('.', 'git', 'rev-parse', 'HEAD'))
+  if (cmd === 'tagged') assert(pkg.nanoModule || !pkg.private, 'Platform still owns this npm package')
+  if (cmd !== 'clean') {
+    const tag = 'refs/tags/v' + pkg.version
+    const commit = run('.', 'git', 'rev-parse', 'HEAD')
+    assert.equal(run('.', 'git', 'rev-parse', tag + '^{commit}'), commit, 'Release tag must point to HEAD')
+    if (cmd === 'publish') {
+      const branch = run('.', 'git', 'symbolic-ref', 'HEAD')
+      console.log(run('.', 'git', 'push', '--porcelain', '--atomic', '--no-follow-tags', 'origin', commit + ':' + branch, tag + ':' + tag))
+    }
   }
 } else if (cmd === 'pack') {
   const manifest = pkg.nanoModule ? JSON.parse(read('component/package.json')) : pkg
